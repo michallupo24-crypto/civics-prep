@@ -196,6 +196,31 @@ textarea:focus{outline:none;border-color:var(--accent);background:#fff}
 .ans{display:none;margin-top:10px}
 .ans.show{display:block}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.tile{position:relative;display:grid;gap:6px;align-content:start;background:var(--paper);border-radius:22px;padding:20px 22px 40px;text-decoration:none;color:var(--ink);box-shadow:0 2px 14px rgba(90,70,170,.06);transition:transform .12s}
+.tile:hover{transform:translateY(-2px)}
+.tile b{font:600 19px var(--head)}.tile span{font-size:14px;color:var(--muted);line-height:1.55}
+.tile i{position:absolute;bottom:14px;left:20px;font-style:normal;font-size:18px;color:var(--accent)}
+.tile.main{background:var(--ink);color:#fff}.tile.main span{color:rgba(255,255,255,.75)}.tile.main i{color:#fff}
+.qbar{padding:16px 20px}.qbar .row{gap:8px}
+.qbar select{font:inherit;font-size:14.5px;padding:7px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:5px 12px;border-radius:10px;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 6px rgba(90,70,170,.12)}
+.qprog{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13.5px;color:var(--muted)}
+.pbar{flex:0 0 160px;height:8px;border-radius:99px;background:var(--bg);display:flex;overflow:hidden}
+.pbar i{display:block;height:100%}.pbar .ok,.mkb.ok{background:#bfe8cf}.pbar .part,.mkb.part{background:#fde7b0}.pbar .no,.mkb.no{background:#f8c9cf}
+.tok{color:#2f8a55}.tpart{color:#a07510}.tno{color:#b8404f}
+.chip.mk.ok{background:#e3f5ea;color:#2f8a55}.chip.mk.part{background:#fdf3d8;color:#a07510}.chip.mk.no{background:#fbe6e9;color:#b8404f}
+.qone{scroll-margin-top:16px}.qn{font:600 15px var(--head);color:var(--cd)}
+.qsrc{font:600 18px var(--head);margin:-4px 0 12px}
+.qact{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1.5px solid var(--line)}
+.qact>span{flex-basis:100%;margin-bottom:-6px}
+.mkb{box-shadow:none;color:var(--ink);font-weight:600}
+.qmove{margin-inline-start:auto}
+.btn:disabled{opacity:.4;cursor:default}
+@media (max-width:760px){.qone .qh{flex-direction:column;gap:6px}.qone .qh .chip{white-space:nowrap}.tiles{grid-template-columns:1fr}.pbar{flex-basis:90px}.qprog{flex-wrap:wrap}}
+
 #bk{margin-bottom:8px}
 .passage mark{background:var(--c,#fff2a8);color:inherit;border-radius:5px;padding:1px 2px;box-shadow:0 0 0 1.5px var(--cd,#c9a400)}
 .bgdef{margin:4px 0 0;padding-inline-start:18px}.bgdef li{margin:2px 0}
@@ -883,7 +908,7 @@ const TABLES = {
 
 /* ---------- state ---------- */
 const store={get(k,d){try{const v=localStorage.getItem("civ3_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("civ3_"+k,JSON.stringify(v))}catch(e){}}};
-let S=Object.assign({cards:{},drill:{},quote:{},grade:{},ev:{},kn:{},bg:{},seen:{},hide:false,exam:"",tab:{}},store.get("s",{}));
+let S=Object.assign({cards:{},drill:{},quote:{},grade:{},ev:{},kn:{},bg:{},qs:{},seen:{},hide:false,exam:"",tab:{}},store.get("s",{}));
 const save=()=>{store.set("s",S);paintNav()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -916,19 +941,16 @@ const weakest=()=>UNITS.map(u=>[u.id,mastery(u.id)]).sort((a,b)=>a[1]-b[1]);
 
 /* ---------- nav ---------- */
 const ROUTES=[
- {g:"מתחילים כאן",id:"home",t:"מסלול הלמידה"},
- {g:"מתחילים כאן",id:"today",t:"אימון היום"},
- ...UNITS.map(u=>({g:"להבין את החומר",id:u.id,t:u.title,u:u.id})),
- {g:"לתרגל",id:"cards",t:"כרטיסיות שינון"},
- {g:"לתרגל",id:"drill",t:"זיהוי מושגים"},
- {g:"לתרגל",id:"quote",t:"ציטוט וקישור"},
- {g:"לתרגל",id:"grade",t:"תהיה הבודק"},
- {g:"לתרגל",id:"events",t:"שאלות אירוע"},
- {g:"לתרגל",id:"knowledge",t:"שאלות ידע"},
- {g:"לתרגל",id:"bagrut",t:"שאלות מבגרויות"},
- {g:"לתרגל",id:"sim",t:"סימולציית מבחן"},
+ {g:"התחלה",id:"home",t:"מסלול הלמידה"},
+ {g:"התחלה",id:"today",t:"אימון יומי"},
+ ...UNITS.map(u=>({g:"נושאים",id:u.id,t:u.title,u:u.id})),
+ {g:"תרגול",id:"cards",t:"כרטיסיות הגדרות"},
+ {g:"תרגול",id:"drill",t:"זיהוי מושגים"},
+ {g:"תרגול",id:"q",t:"שאלות מבחן"},
+ {g:"תרגול",id:"sim",t:"סימולציה"},
  {g:"לפני המבחן",id:"last",t:"דף אחרון"}
 ];
+const ALIAS={events:"q",knowledge:"q",bagrut:"q",quote:"today",grade:"today"};
 let CUR="home";
 function paintNav(){
   const gs=[...new Set(ROUTES.map(r=>r.g))];
@@ -939,17 +961,16 @@ function hero(u,eye,title,text,img){img=img||HERO_IMG[u];return `<header class="
 
 /* ---------- HOME ---------- */
 const PLAN=[
- ["להבין: נושאים 1–3","הרעיון הדמוקרטי, שלטון העם והכרעת הרוב. קרא את ״להבין״ ועבור על ההגדרות. בסוף: אימון היום."],
+ ["להבין: נושאים 1–3","הרעיון הדמוקרטי, שלטון העם והכרעת הרוב. ״להבין״ ואז ״הגדרות״ בכל נושא."],
  ["להבין: תרבות פוליטית וזכויות אדם","זכויות האדם הן הנושא הגדול במבחן. תן להן זמן."],
  ["להבין: זכויות קבוצה וגישות כלכליות-חברתיות","ובסוף היום: סבב כרטיסיות על כל מה שנלמד."],
- ["להבין: הגבלת השלטון ושלטון החוק","שני הנושאים החדשים. שים לב להבדל ביניהם ולסוגי העבריינות."],
- ["להבחין","זיהוי מושגים, סבב מלא, ואז רק על הטעויות. קרא ״הבחנות״ בנושאים שבהם טעית."],
- ["לכתוב","ציטוט וקישור (6 תרגילים) ו״תהיה הבודק״."],
- ["שאלות אירוע מלאות","6 שאלות בכתב, בדיקה מול התשובה וסימון."],
- ["שאלות ידע וחזרה","שאלות ידע בעל-פה, וכרטיסיות שמגיעות לחזרה."],
- ["שאלות מבגרויות","סעיפים אמיתיים מבחינות קודמות: התחל מהשנים האחרונות, בכתב, וסמן כל תשובה מלאה."],
- ["סימולציה","45 דקות, תנאי מבחן. אחר כך תיקון מול התשובות."],
- ["חזרה ממוקדת","הנושא עם השליטה הנמוכה ביותר, ודף אחרון."]
+ ["להבין: הגבלת השלטון ושלטון החוק","שים לב להבדל ביניהם ולסוגי העבריינות."],
+ ["זיהוי מושגים","סבב מלא, ואז רק על הטעויות. קרא ״השוואות והבחנות״ בנושאים שבהם טעית."],
+ ["שאלות מבחן: אירוע","8 שאלות אירוע מבגרויות, בכתב, בדיקה מול המחוון וסימון."],
+ ["שאלות מבחן: ידע ומאמר","שאלות ידע בעל-פה ושאלה אחת על מאמר."],
+ ["סימולציה מבגרויות","45 דקות, תנאי מבחן. אחר כך תיקון מול התשובות."],
+ ["חזרה על טעויות","בשאלות מבחן: רק מה שסימנת ״חלקית״ או ״לא ידעתי״. ואז הנושא החלש."],
+ ["סימולציה שנייה","ואחריה דף אחרון."]
 ];
 function buildPlan(){
   if(!S.exam)return "";
@@ -957,25 +978,19 @@ function buildPlan(){
   if(days<0)return `<p class="muted small">התאריך עבר. עדכן תאריך מבחן.</p>`;
   if(days===0)return `<ul class="plan"><li class="today"><span class="d">היום</span><span><b>מבחן.</b> בבוקר: דף אחרון ו-10 דקות זיהוי מושגים. לא חומר חדש.</span></li></ul>`;
   const n=days; let groups=[];
-  if(n>=PLAN.length){groups=PLAN.map(p=>[p]);for(let k=PLAN.length;k<n;k++)groups.splice(groups.length-2,0,[["תרגול מעורב","אימון היום ושאלות אירוע מהנושא החלש ("+U(weakest()[0][0]).title+")."]])}
+  if(n>=PLAN.length){groups=PLAN.map(p=>[p]);for(let k=PLAN.length;k<n;k++)groups.splice(groups.length-2,0,[["תרגול מעורב","שאלות מבחן מהנושא החלש ("+U(weakest()[0][0]).title+")."]])}
   else{const per=Math.ceil(PLAN.length/n);for(let i=0;i<PLAN.length;i+=per)groups.push(PLAN.slice(i,i+per))}
   const f=d=>new Date(today()+d*DAY).toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"});
-  return `<p class="muted small" style="margin:8px 0 0">${n} ימים עד המבחן. כל יום מתחיל ב״אימון היום״ (20 דקות), ואז המשימה:</p><ul class="plan">${groups.map((g,i)=>`<li class="${i===0?"today":""}"><span class="d">${f(i)}</span><span>${g.map(p=>`<b>${esc(p[0])}</b>: ${esc(p[1])}`).join("<br>")}</span></li>`).join("")}<li><span class="d">${f(n)}</span><span><b>מבחן.</b> בבוקר: דף אחרון בלבד.</span></li></ul>`;
+  return `<p class="muted small" style="margin:8px 0 0">${n} ימים עד המבחן. כל יום: אימון יומי (20 דקות), ואז המשימה:</p><ul class="plan">${groups.map((g,i)=>`<li class="${i===0?"today":""}"><span class="d">${f(i)}</span><span>${g.map(p=>`<b>${esc(p[0])}</b>: ${esc(p[1])}`).join("<br>")}</span></li>`).join("")}<li><span class="d">${f(n)}</span><span><b>מבחן.</b> בבוקר: דף אחרון בלבד.</span></li></ul>`;
 }
 function vHome(){
-  const stages=[
-   ["u1","להבין","קודם ההיגיון, אחר כך ההגדרות. בכל נושא: השאלה שהוא עונה עליה, השרשרת שמחברת את המושגים, ומה בודקים במבחן.","#u1","לנושא הראשון"],
-   ["u2","לשלוף","כרטיסיות עם חזרה מרווחת: מנסים להיזכר ברכיבים לפני שרואים אותם. מה שזוכרים חוזר בעוד כמה ימים, מה ששוכחים חוזר מחר.","#cards","לכרטיסיות"],
-   ["u3","להבחין","רוב הטעויות במבחן הן בחירת מושג שכן. בתרגיל הזיהוי כל תשובה שגויה מקבלת הסבר למה היא לא נכונה.","#drill","לזיהוי מושגים"],
-   ["u4","לכתוב","שלושה תרגילים שבונים תשובה: למצוא את המשפט שמוכיח, לכתוב ״כלומר״, ולבדוק תשובות של אחרים כמו בודק בגרות.","#quote","לציטוט וקישור"],
-   ["u5","להיבחן","שאלות אירוע וידע מלאות, ואז סימולציה של 45 דקות.","#sim","לסימולציה"]];
-  return hero(null,"אזרחות · יב׳ · לפי רשימת החומר","הכנה למבחן","לא עוד סיכום. מסלול שמוביל מהבנה, דרך שליפה מהזיכרון והבחנה בין מושגים, ועד כתיבת תשובה מלאה בניסוח של מחוון משרד החינוך.","d22")+
-  `<div class="card"><div class="row" style="justify-content:space-between"><div><h3>אימון היום</h3><p class="muted small" style="margin:0">${dueCards().length?dueCards().length+" כרטיסיות מחכות לחזרה, ":""}זיהוי מושגים מהנושאים החלשים, תרגיל כתיבה ותרגיל בדיקה. כ-20 דקות.</p></div><a class="btn main" href="#today">להתחיל ←</a></div></div>
-  <div class="card"><h3>כמה זמן נשאר?</h3><div class="row"><label for="exd" class="muted small">תאריך המבחן</label><input type="date" id="exd" value="${S.exam}"></div><div id="planBox">${buildPlan()||'<p class="muted small" style="margin:8px 0 0">הזן תאריך כדי לקבל תוכנית יומית.</p>'}</div></div>
-  <div class="card"><h3>שליטה לפי נושא</h3><p class="muted small" style="margin:0 0 12px">מחושב מהכרטיסיות, מהזיהוי ומתרגילי הציטוט.</p><div class="mastery">${UNITS.map(u=>`<a class="mcard" data-u="${u.id}" href="#${u.id}"><b>${esc(u.title)}</b><div class="bar"><i style="width:${mastery(u.id)}%"></i></div><small>${mastery(u.id)}% · ${esc(u.pages)}</small></a>`).join("")}</div></div>
-  <div class="card"><h3>חמשת השלבים</h3><div class="path">${stages.map((s,i)=>`<div class="stage" data-u="${s[0]}"><div class="num" style="background:var(--c);color:var(--cd)">${i+1}</div><div><h4>${s[1]}</h4><p>${s[2]}</p><a class="lnk go" href="${s[3]}">${s[4]} ←</a></div></div>`).join("")}</div></div>
-  <div class="card"><h3>מבנה תשובה לשאלת אירוע</h3><p class="muted small" style="margin:0 0 8px">הבודק עובר על ארבעה סעיפים. כל סעיף חסר מוריד ניקוד.</p>
-   <div class="model" style="background:var(--bg)"><dl><dt>ציין</dt><dd>שם המושג בלבד, בניסוח המחוון.</dd><dt>הצג</dt><dd>ההגדרה עם כל רכיבי החובה. כללית, בלי קשר לקטע.</dd><dt>ציטוט</dt><dd>״בקטע כתוב: ...״, המשפט שמוכיח, במירכאות.</dd><dt>קישור</dt><dd>״כלומר, ...״: איך הציטוט מקיים את רכיבי ההגדרה.</dd></dl></div></div>`;
+  const nq=QPOOL().length,nb=QPOOL().filter(x=>x.bg).length,due=dueCards().length;
+  const tiles=[["#today","אימון יומי",(due?due+" כרטיסיות לחזרה · ":"")+"כרטיסיות, זיהוי מושגים ותרגיל כתיבה. 20 דקות."],["#q","שאלות מבחן",nq+" שאלות, מהן "+nb+" מבחינות בגרות אמיתיות. אחת בכל פעם."],["#sim","סימולציה","45 דקות, 3 שאלות אירוע ו-2 שאלות ידע, כמו במבחן."]];
+  return hero(null,"אזרחות · יב׳ · מועד ינואר","הכנה למבחן","ללמוד כל נושא, לשנן הגדרות, ולתרגל על שאלות מבחינות הבגרות.","d22")+
+  `<div class="tiles">${tiles.map((t,i)=>`<a class="tile${i===0?" main":""}" href="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span><i>←</i></a>`).join("")}</div>
+  <div class="card"><h3>מבנה תשובה לשאלת אירוע</h3><div class="model" style="background:var(--bg)"><dl><dt>ציין</dt><dd>שם המושג בלבד, בניסוח המחוון.</dd><dt>הצג</dt><dd>ההגדרה עם כל רכיבי החובה. כללית, בלי קשר לקטע.</dd><dt>ציטוט</dt><dd>״בקטע כתוב: ...״, המשפט שמוכיח, במירכאות.</dd><dt>קישור</dt><dd>״כלומר, ...״: איך הציטוט מקיים את רכיבי ההגדרה.</dd></dl></div></div>
+  <div class="card"><h3>שליטה לפי נושא</h3><div class="mastery">${UNITS.map(u=>`<a class="mcard" data-u="${u.id}" href="#${u.id}"><b>${esc(u.title)}</b><div class="bar"><i style="width:${mastery(u.id)}%"></i></div><small>${mastery(u.id)}% · ${esc(u.pages)}</small></a>`).join("")}</div></div>
+  <div class="card"><h3>תוכנית עד המבחן</h3><div class="row"><label for="exd" class="muted small">תאריך המבחן</label><input type="date" id="exd" value="${S.exam}"></div><div id="planBox">${buildPlan()||'<p class="muted small" style="margin:8px 0 0">הזן תאריך כדי לקבל תוכנית יומית.</p>'}</div></div>`;
 }
 function afterHome(){const i=document.getElementById("exd");i.onchange=()=>{S.exam=i.value;save();document.getElementById("planBox").innerHTML=buildPlan()}}
 
@@ -984,7 +999,7 @@ function vUnit(id){
   const u=U(id),x=EXPLAIN[id],idx=UNITS.indexOf(u)+1,tab=S.tab[id]||"learn";
   return `<div data-u="${id}">`+hero(id,`נושא ${idx} מתוך ${UNITS.length} · ${esc(u.pages)}`,esc(u.title),"")+
   `<div class="tabs" role="tablist">${[["learn","להבין"],["defs","הגדרות ("+u.defs.length+")"],["cmp","השוואות והבחנות"]].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div><div id="tabBody"></div>`+
-  `<div class="card" style="margin-top:18px"><div class="row" style="justify-content:space-between"><span>תרגול לנושא הזה</span><span class="row"><a class="btn soft" href="#cards" data-go="${id}">כרטיסיות</a><a class="btn soft" href="#drill" data-go="${id}">זיהוי</a><a class="btn soft" href="#events" data-go="${id}">שאלות אירוע</a></span></div></div>`+pager(id)+`</div>`;
+  `<div class="card" style="margin-top:18px"><div class="row" style="justify-content:space-between"><span>תרגול לנושא הזה</span><span class="row"><a class="btn soft" href="#cards" data-go="${id}">כרטיסיות</a><a class="btn soft" href="#drill" data-go="${id}">זיהוי</a><a class="btn soft" href="#q" data-go="${id}">שאלות מבחן</a></span></div></div>`+pager(id)+`</div>`;
 }
 let UNITF=null;
 function tabBody(id,tab){
@@ -1089,7 +1104,7 @@ function afterToday(){
   const steps=[...shuffle(cards).map(c=>({k:"כרטיסיות",run:(h,d)=>cardWidget(h,c,d)})),...drills.map(i=>({k:"זיהוי מושגים",run:(h,d)=>drillWidget(h,i,d)})),{k:"ציטוט וקישור",run:(h,d)=>quoteWidget(h,qi,d)},{k:"תהיה הבודק",run:(h,d)=>gradeWidget(h,gi,d)}];
   runner(document.getElementById("run"),steps,s=>s.k,(sc,n)=>{
     const w=weakest()[0];
-    document.getElementById("run").innerHTML=`<div class="big">סיימת את האימון</div><p>${sc} מתוך ${n} פריטים בלי טעות. הנושא החלש כרגע: <b>${esc(U(w[0]).title)}</b> (${w[1]}%).</p><div class="row"><a class="btn main" href="#${w[0]}">לחזור ל״להבין״ בנושא הזה</a><a class="btn" href="#events" id="toEv">שאלות אירוע בנושא</a></div>`;
+    document.getElementById("run").innerHTML=`<div class="big">סיימת את האימון</div><p>${sc} מתוך ${n} פריטים בלי טעות. הנושא החלש כרגע: <b>${esc(U(w[0]).title)}</b> (${w[1]}%).</p><div class="row"><a class="btn main" href="#${w[0]}">לחזור ל״להבין״ בנושא הזה</a><a class="btn" href="#q" id="toEv">שאלות מבחן בנושא</a></div>`;
     document.getElementById("toEv").onclick=()=>{UNITF=w[0]};paintNav();
   });
 }
@@ -1193,9 +1208,51 @@ function afterBagrut(){
   document.querySelectorAll("#bu button").forEach(b=>b.onclick=()=>{BGU=b.dataset.f;document.querySelectorAll("#bu button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});draw();
 }
 
+
+/* ---------- QUESTIONS (unified) ---------- */
+let QP=null;
+function QPOOL(){if(QP)return QP;
+  const b=BAGRUT.map(g=>({id:"b"+g.id,bg:1,k:g.k,src:g.src,y:g.y,us:[...new Set(g.subs.map(s=>s.u))],p:g.p,srcA:g.srcA||"",subs:g.subs.map(s=>({q:s.q,qt:s.qt||"",html:bgAns(g,s)}))}));
+  const e=EVENTS.map(x=>({id:"e"+x.id,bg:0,k:"ev",src:x.src?"דף תרגול · "+x.title:x.title,y:0,us:[x.unit],p:x.text,subs:x.subs.map(s=>({q:s.q,qt:s.a.q,html:ansDL(s.a)}))}));
+  const k=KNOW.map(x=>({id:"k"+x.id,bg:0,k:"kn",src:x.src?"דף תרגול":"שאלת ידע",y:0,us:[x.unit],p:"",subs:[{q:x.q,qt:"",html:`<div class="model">${x.a}</div>`}]}));
+  return QP=[...b,...e,...k]}
+let QF={u:"all",k:"all",s:"all"},QORD=[],QI=0,QOPEN=false;
+const QKIND={ev:"אירוע",ar:"מאמר",kn:"ידע"},QMARK={ok:"מלא",part:"חלקית",no:"לא ידעתי"};
+function qOrder(){const rank=x=>({undefined:0,no:1,part:2,ok:3})[S.qs[x.id]];
+  QORD=QPOOL().filter(x=>(QF.u==="all"||x.us.includes(QF.u))&&(QF.k==="all"||x.k===QF.k)&&(QF.s==="all"||(QF.s==="bg")===!!x.bg))
+   .sort((a,b)=>rank(a)-rank(b)||b.bg-a.bg||b.y-a.y);QI=0;QOPEN=false}
+function vQ(){if(UNITF){QF.u=UNITF;UNITF=null}qOrder();
+  const seg=(id,cur,opts)=>`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join("")}</div>`;
+  return hero(null,"תרגול","שאלות מבחן","שאלה אחת בכל פעם. כתוב תשובה, לחץ ״בדיקה״, השווה למחוון וסמן בכנות. מה שסימנת ״חלקית״ או ״לא ידעתי״ יחזור לפני מה שכבר יודעים.")+
+  `<div class="card qbar"><div class="row"><select id="qu" aria-label="נושא"><option value="all">כל הנושאים</option>${UNITS.map(u=>`<option value="${u.id}" ${QF.u===u.id?"selected":""}>${esc(u.title)}</option>`).join("")}</select>
+   ${seg("qk",QF.k,[["all","כל הסוגים"],["ev","אירוע"],["kn","ידע"],["ar","מאמר"]])}${seg("qs",QF.s,[["all","כל המקורות"],["bg","בגרויות"],["pr","תרגול"]])}</div><div id="qprog" class="qprog"></div></div><div id="qcard"></div>`+pager("q")}
+function qProg(){const L=QORD,c={ok:0,part:0,no:0};L.forEach(x=>{const m=S.qs[x.id];if(m)c[m]++});const n=L.length||1;
+  document.getElementById("qprog").innerHTML=`<div class="pbar"><i class="ok" style="width:${c.ok/n*100}%"></i><i class="part" style="width:${c.part/n*100}%"></i><i class="no" style="width:${c.no/n*100}%"></i></div><span>${L.length} שאלות · <b class="tok">${c.ok}</b> מלא · <b class="tpart">${c.part}</b> חלקית · <b class="tno">${c.no}</b> לא ידעתי</span>`}
+function qMarkPassage(x){const box=document.getElementById("qp");if(!box)return;const raw=x.p;
+  const R=QOPEN?x.subs.map(s=>s.qt).filter(Boolean).map(q=>{const i=raw.indexOf(q);return i<0?null:[i,i+q.length]}).filter(Boolean).sort((a,b)=>a[0]-b[0]):[];
+  let o="",pos=0;R.forEach(([a,b])=>{if(a<pos)return;o+=esc(raw.slice(pos,a))+"<mark>"+esc(raw.slice(a,b))+"</mark>";pos=b});box.innerHTML=o+esc(raw.slice(pos))}
+function qDraw(){qProg();const host=document.getElementById("qcard");
+  if(!QORD.length){host.innerHTML=`<div class="card"><p class="muted" style="margin:0">אין שאלות בסינון הזה.</p></div>`;return}
+  const x=QORD[QI],u=x.us[0],m=S.qs[x.id];
+  host.innerHTML=`<article class="q qone" data-u="${u}"><div class="qh"><span class="qn">שאלה ${QI+1} מתוך ${QORD.length}</span><span class="row" style="gap:6px">${m?`<span class="chip mk ${m}">${QMARK[m]}</span>`:""}<span class="chip">${QKIND[x.k]} · ${esc(U(u).title)}</span></span></div>
+   <div class="qsrc">${esc(x.src)}</div>
+   ${x.p?(x.k==="ar"?`<details class="bgart" ${QOPEN?"open":""}><summary>המאמר (${Math.round(x.p.split(" ").length/10)*10} מילים)</summary><div class="passage" id="qp"></div>${x.srcA?`<p class="small muted">${esc(x.srcA)}</p>`:""}</details>`:`<div class="passage" id="qp"></div>`):""}
+   ${x.subs.map((s,i)=>`<div class="sq"><div class="qq">${x.subs.length>1?`<b>${"אבגד"[i]}.</b> `:""}${esc(s.q)}</div><textarea aria-label="תשובה" placeholder="${x.k==="kn"?"הצג את כל הרכיבים…":"ציין · הצג · בקטע כתוב: ״…״ · כלומר…"}"></textarea><div class="ans ${QOPEN?"show":""}">${s.html}</div></div>`).join("")}
+   <div class="qact">${QOPEN?`<span class="muted small">איך הייתה התשובה שלך?</span><div class="row">${Object.entries(QMARK).map(([k,l])=>`<button class="btn mkb ${k}" data-m="${k}">${l}</button>`).join("")}</div>`:`<button class="btn main" id="qchk">בדיקה</button>`}
+   <div class="row qmove"><button class="btn" id="qprev" ${QI?"":"disabled"}>→ הקודמת</button><button class="btn" id="qnext" ${QI<QORD.length-1?"":"disabled"}>דלג ←</button></div></div></article>`;
+  if(x.p)qMarkPassage(x);
+  const go=d=>{QI=Math.max(0,Math.min(QORD.length-1,QI+d));QOPEN=false;qDraw();document.getElementById("qcard").scrollIntoView({behavior:"smooth",block:"start"})};
+  const c=document.getElementById("qchk");if(c)c.onclick=()=>{QOPEN=true;const vals=[...host.querySelectorAll("textarea")].map(t=>t.value);qDraw();host.querySelectorAll("textarea").forEach((t,i)=>t.value=vals[i]||"")};
+  host.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.qs[x.id]=b.dataset.m;save();if(QI<QORD.length-1)go(1);else{QOPEN=false;qDraw()}});
+  document.getElementById("qprev").onclick=()=>go(-1);document.getElementById("qnext").onclick=()=>go(1)}
+function afterQ(){
+  document.getElementById("qu").onchange=e=>{QF.u=e.target.value;qOrder();qDraw()};
+  [["qk","k"],["qs","s"]].forEach(([id,key])=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{QF[key]=b.dataset.v;document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));qOrder();qDraw()}));
+  qDraw()}
+
 /* ---------- SIM ---------- */
 let simT=null,simLeft=0;const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-function vSim(){return hero(null,"שלב 5 · להיבחן","סימולציית מבחן","שלוש שאלות אירוע ושתי שאלות ידע מנושאים שונים, עם עדיפות לשאלות שלא ראית. 45 דקות. התשובות נפתחות רק בהגשה. ״מבגרויות״ בונה את המבחן רק משאלות אמיתיות מבחינות קודמות.")+
+function vSim(){return hero(null,"להיבחן","סימולציה","שלוש שאלות אירוע ושתי שאלות ידע מנושאים שונים, עם עדיפות לשאלות שלא ראית. 45 דקות. התשובות נפתחות רק בהגשה. ״מבגרויות״ בונה את המבחן רק משאלות אמיתיות מבחינות קודמות.")+
   `<div class="card simbar"><div><div class="timer" id="tm">45:00</div><span class="muted small">כ-9 דקות לשאלה</span></div><div class="row"><button class="btn main" id="sB">מבחן מבגרויות</button><button class="btn" id="sS">מבחן מהחומר</button><button class="btn" id="sE" disabled>הגשה</button></div></div><div id="sl"></div>`+pager("sim")}
 const bgEv=()=>BAGRUT.filter(g=>g.k==="ev").map(g=>({id:g.id,unit:g.subs[0].u,text:g.p,src:g.src,subs:g.subs.map(s=>({q:s.q,html:bgAns(g,s)}))}));
 const bgKn=()=>BAGRUT.filter(g=>g.k==="kn").map(g=>({id:g.id,unit:g.subs[0].u,q:g.subs[0].q,src:g.src,html:bgAns(g,g.subs[0])}));
@@ -1235,9 +1292,9 @@ function vLast(){
 }
 
 /* ---------- ROUTER ---------- */
-const VIEWS={home:[vHome,afterHome],today:[vToday,afterToday],cards:[vCards,afterCards],drill:[vDrill,afterDrill],quote:[vQuote,afterQuote],grade:[vGrade,afterGrade],events:[vEvents,afterEvents],knowledge:[vKnow,afterKnow],bagrut:[vBagrut,afterBagrut],sim:[vSim,afterSim],last:[vLast,null]};
+const VIEWS={home:[vHome,afterHome],today:[vToday,afterToday],cards:[vCards,afterCards],drill:[vDrill,afterDrill],quote:[vQuote,afterQuote],grade:[vGrade,afterGrade],events:[vEvents,afterEvents],knowledge:[vKnow,afterKnow],bagrut:[vBagrut,afterBagrut],q:[vQ,afterQ],sim:[vSim,afterSim],last:[vLast,null]};
 function route(){
-  let id=(location.hash||"#home").slice(1);if(!ROUTES.find(r=>r.id===id))id="home";CUR=id;clearInterval(simT);paintNav();
+  let id=(location.hash||"#home").slice(1);if(ALIAS[id]){id=ALIAS[id];history.replaceState(null,"","#"+id)}if(!ROUTES.find(r=>r.id===id))id="home";CUR=id;clearInterval(simT);paintNav();
   const v=document.getElementById("view");
   if(VIEWS[id]){v.innerHTML=VIEWS[id][0]();if(VIEWS[id][1])VIEWS[id][1]()}else{v.innerHTML=vUnit(id);afterUnit(id)}
   window.scrollTo(0,0);
